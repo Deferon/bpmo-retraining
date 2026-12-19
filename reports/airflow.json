@@ -1,0 +1,22 @@
+{
+  "dag": "shopper_retraining",
+  "run": "manual__2026-12-19T13:34:12.511358+00:00",
+  "status": "success",
+  "tasks": {
+    "check_drift": {
+      "state": "success"
+    },
+    "pycaret_automl": {
+      "state": "success"
+    },
+    "mlflow_registry": {
+      "state": "success"
+    },
+    "flask_ab": {
+      "state": "success"
+    },
+    "evaluate_ab": {
+      "state": "success"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "A": {
+    "version": "1",
+    "run": "38bcabe4b1f240fdb41c0ceb567e6ca3",
+    "stage": "Production",
+    "scores": {
+      "f1": 0.42105263157894735,
+      "accuracy": 0.5233333333333333,
+      "recall": 0.6933333333333334,
+      "auc": 0.6221629629629629
+    }
+  },
+  "B": {
+    "version": "2",
+    "run": "dccbddd4c6a64e179714f0a975fa4b5f",
+    "stage": "Staging",
+    "scores": {
+      "f1": 0.5106382978723404,
+      "accuracy": 0.6933333333333334,
+      "recall": 0.64,
+      "auc": 0.7079111111111112
+    }
+  },
+  "min_f1": 0.35
+}

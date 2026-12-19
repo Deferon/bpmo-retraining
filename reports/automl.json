@@ -1,0 +1,49 @@
+{
+  "winner": "LogisticRegression",
+  "ranking": [
+    {
+      "Model": "Logistic Regression",
+      "Accuracy": 0.6744,
+      "AUC": 0.7002,
+      "Recall": 0.5804,
+      "Prec.": 0.3933,
+      "F1": 0.4683,
+      "Kappa": 0.2457,
+      "MCC": 0.2563,
+      "TT (Sec)": 0.156
+    },
+    {
+      "Model": "Light Gradient Boosting Machine",
+      "Accuracy": 0.6987,
+      "AUC": 0.6727,
+      "Recall": 0.369,
+      "Prec.": 0.384,
+      "F1": 0.3739,
+      "Kappa": 0.1769,
+      "MCC": 0.1778,
+      "TT (Sec)": 0.06
+    },
+    {
+      "Model": "Random Forest Classifier",
+      "Accuracy": 0.7187,
+      "AUC": 0.6956,
+      "Recall": 0.312,
+      "Prec.": 0.41,
+      "F1": 0.3534,
+      "Kappa": 0.1787,
+      "MCC": 0.1815,
+      "TT (Sec)": 0.162
+    },
+    {
+      "Model": "Extra Trees Classifier",
+      "Accuracy": 0.7354,
+      "AUC": 0.6853,
+      "Recall": 0.2248,
+      "Prec.": 0.4354,
+      "F1": 0.2961,
+      "Kappa": 0.1538,
+      "MCC": 0.1664,
+      "TT (Sec)": 0.122
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+.git
+reports
+*.mp4
+*.zip
+.env
+.venv
+state
+__pycache__
+.pytest_cache
+
+runtime
+logs
+*.bundle
+*.mp4
+*.png

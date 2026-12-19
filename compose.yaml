@@ -1,0 +1,32 @@
+name: bpmo-final
+x-common: &common
+  image: bpmo-retrain:local
+  build: .
+  volumes:
+    - state:/state
+    - ./runtime/reports:/project/reports
+    - ./runtime/logs:/project/logs
+  environment:
+    DRIFT_THRESHOLD: ${DRIFT_THRESHOLD:-0.20}
+    MIN_F1: ${MIN_F1:-0.35}
+    B_SHARE: ${B_SHARE:-0.50}
+services:
+  pipeline:
+    <<: *common
+  router:
+    <<: *common
+    depends_on:
+      pipeline: {condition: service_completed_successfully}
+    command: ["python", "app.py"]
+    ports: ["127.0.0.1:15051:5000"]
+  mlflow:
+    <<: *common
+    depends_on:
+      pipeline: {condition: service_completed_successfully}
+    command: ["mlflow", "ui", "--backend-store-uri", "sqlite:////state/mlflow.db", "--host", "0.0.0.0", "--port", "5001", "--workers", "1"]
+    ports: ["127.0.0.1:15052:5001"]
+volumes:
+  state:
+
+
+
