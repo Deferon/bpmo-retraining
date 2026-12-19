@@ -1,6 +1,8 @@
 import json
 import numpy as np
 import pandas as pd
+import pytest
+from cohorts import describe
 from analysis import eligible
 from app import create_app, variant
 from dataflow import encode, windows, psi, FEATURES
@@ -55,3 +57,18 @@ def test_decision():
     assert not eligible(a, b, .05)
     assert not eligible(a, dict(b, recall=.3), .01)
     assert not eligible(a, dict(b, n=20), .01)
+
+
+def test_cohort_audit():
+    ids = {arm: next(str(i) for i in range(100) if variant(str(i), .5) == arm) for arm in 'AB'}
+    rows = [dict(user_id=ids[k], arm=k, version=str(j), prediction='1', b_share='0.5')
+            for j, k in enumerate('AB', 1)]
+    calls = [dict(row, prediction=1, path='/predict', status=200, b_share=.5,
+                  features={'ProductRelated': views}) for row, views in zip(rows, [4, 7])]
+    result = describe(rows, [{'path': '/traffic'}, *reversed(calls)])
+    assert result['verified'] == 2 and result['split_p'] == 1
+    assert result['A']['mean_product_pages'] == 4 and result['B']['median_product_pages'] == 7
+    for bad in [calls[:1], calls + calls[:1], [dict(calls[0], arm='B'), calls[1]],
+                [dict(calls[0], b_share=.3), calls[1]]]:
+        with pytest.raises(ValueError):
+            describe(rows, bad)

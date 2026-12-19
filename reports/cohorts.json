@@ -1,0 +1,15 @@
+{
+  "b_share": 0.5,
+  "verified": 1200,
+  "split_p": 0.030340343629596367,
+  "A": {
+    "n": 638,
+    "mean_product_pages": 46.023510971786834,
+    "median_product_pages": 27.0
+  },
+  "B": {
+    "n": 562,
+    "mean_product_pages": 44.47864768683274,
+    "median_product_pages": 25.0
+  }
+}
