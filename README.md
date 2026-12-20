@@ -4,9 +4,18 @@
 
 **Решение по эксперименту — оставить A в Production.** Кандидат B чаще даёт правильный ответ в целом, но пропускает 41,2% покупок против 18,1% у A. Значимого роста расчётной ценности контактов нет.
 
-**[Презентация со скриншотами (PDF, 11 слайдов)](reports/presentation.pdf)**
+**[Презентация со скриншотами (PDF, 15 слайдов)](reports/presentation.pdf)**
 
-В презентации показаны все пять этапов работы, от обнаружения изменений в трафике до решения по результатам A/B-теста. Скриншоты в PDF ведут к коду и данным контрольного запуска.
+В презентации показаны все пять этапов работы, от обнаружения изменений в трафике до решения по результатам A/B-теста. Снимки в PDF можно открыть в полном размере.
+
+| Слайд | Что видно на снимке |
+|---|---|
+| 3 | [Запуск в терминале](reports/terminal.png). Контейнер pipeline завершился с кодом 0. Flask вернул версии 1 и 2 и долю B 50%. |
+| 5 | [Граф Airflow](reports/airflow-graph.png). Все пять задач shopper_retraining получили статус success. |
+| 8 | [Эксперимент в MLflow](reports/mlflow-experiments.png). В журнале shopper-automl раскрыты запуски PyCaret. |
+| 14 | [Реестр MLflow](reports/mlflow-registry.png). После теста версия 1 осталась в Production, версия 2 в Staging. |
+
+[Контрольный запуск](reports/airflow.json) выполнен 19 декабря 2026 года. Четыре снимка выше относятся к [повторному запуску](reports/airflow-repeat.json) 20 декабря с теми же данными и настройками. Время и идентификаторы запусков различаются. Статусы задач, PSI, оценки на валидации, результаты A/B-теста и стадии моделей совпали.
 
 [Интерактивный отчёт](reports/index.html) · [Метрики A/B](reports/analysis.json) · [Журнал Airflow](reports/airflow.json) · [Эксперименты MLflow](reports/mlflow_runs.json)
 
@@ -32,6 +41,25 @@ docker compose down
 ```
 
 Остановка сохраняет том и версии. При следующем обучении Registry создаст новую версию. Для независимого прогона после остановки можно задать новое имя проекта через `docker compose -p another-run up --build -d`. Снимок в репозитории останется неизменным. Не запускайте две копии одновременно на одних и тех же портах.
+
+<details>
+<summary>Как открыть интерфейс Airflow и проверить результаты запуска</summary>
+
+После завершения pipeline можно подключить интерфейс к базе выполненного запуска. В отдельном терминале из корня проекта выполните команды ниже. При первом создании локального пользователя viewer задайте пароль в ответ на приглашение Airflow. Если пользователь уже создан в этом томе, пропустите команду `users create`.
+
+```bash
+docker compose run --rm --no-deps pipeline airflow dags reserialize
+docker compose run --rm --no-deps pipeline airflow sync-perm
+docker compose run --rm --no-deps pipeline airflow users create --username viewer --firstname Course --lastname Viewer --role Viewer --email viewer@example.invalid
+docker compose run -d --rm --no-deps --name bpmo-final-viewer -p 127.0.0.1:15053:8080 pipeline airflow webserver --workers 1 --port 8080
+docker compose run -d --rm --no-deps --name bpmo-final-scheduler pipeline airflow scheduler
+```
+
+В [Airflow](http://127.0.0.1:15053/) откройте `shopper_retraining`, выберите завершённый запуск в сетке и перейдите на вкладку **Graph**. У DAG нет расписания. Веб-сервер и планировщик подключены после выполнения задач для просмотра истории. Перед остановкой проекта выполните `docker stop bpmo-final-scheduler bpmo-final-viewer`.
+
+В [MLflow](http://127.0.0.1:15052/) откройте **Experiments**, выберите `shopper-automl` и раскройте строку **Session Initialized**. В разделе **Models** откройте `shopper-intent`. В версии MLflow 2.17.2 для просмотра столбца **Stage** в реестре можно отключить переключатель **New model registry UI**.
+
+</details>
 
 ## Пять задач Airflow
 
